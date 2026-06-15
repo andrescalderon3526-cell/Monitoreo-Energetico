@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="es" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>energia-embed-miro</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&family=Manrope:wght@700;800&display=swap" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <style>
+    :root,[data-theme="light"]{--bg:#f7f6f2;--surface:#fbfbf9;--surface-2:#f1efea;--text:#28251d;--muted:#6d6a62;--border:#d8d5ce;--primary:#01696f;--primary-2:#006494;--success:#437a22;--warn:#c56b1d;--danger:#a13544;--shadow:0 12px 32px rgba(36,31,24,.09);--r:18px;--font-display:'Manrope',sans-serif;--font-body:'Instrument Sans',sans-serif}
+    [data-theme="dark"]{--bg:#171614;--surface:#1d1c19;--surface-2:#262420;--text:#efede7;--muted:#b2aea5;--border:#3a3833;--primary:#4f98a3;--primary-2:#71acd9;--success:#77b553;--warn:#f0a14c;--danger:#dd6974;--shadow:0 12px 32px rgba(0,0,0,.34)}
+    *{box-sizing:border-box;margin:0;padding:0} body{font-family:var(--font-body);background:var(--bg);color:var(--text);padding:20px} button,select{font:inherit} .app{max-width:1200px;margin:0 auto;display:grid;gap:16px}
+    .card{background:var(--surface);border:1px solid var(--border);border-radius:var(--r);box-shadow:var(--shadow)}
+    .hero{padding:24px;display:grid;grid-template-columns:1.3fr .9fr;gap:16px}.badge{display:inline-flex;padding:8px 12px;border-radius:999px;background:rgba(1,105,111,.12);color:var(--primary);font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.08em}
+    h1,h2,h3{font-family:var(--font-display);line-height:1.05} h1{font-size:clamp(28px,5vw,52px);margin:14px 0} h2{font-size:clamp(20px,3vw,28px)} h3{font-size:20px} p{color:var(--muted)}
+    .row{display:grid;grid-template-columns:repeat(4,1fr);gap:16px}.metric{padding:18px}.metric small{display:block;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);margin-bottom:8px}.metric strong{font:800 32px/1 var(--font-display);display:block}.ok{color:var(--success)}.wa{color:var(--warn)}.er{color:var(--danger)}
+    .charts{display:grid;grid-template-columns:1.15fr .85fr;gap:16px}.panel{padding:20px}.chart{height:290px}.stack{display:grid;gap:16px}.mini{padding:18px;background:var(--surface-2);border:1px solid var(--border);border-radius:16px}
+    .devices{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}.device{padding:18px}.bar{height:10px;background:var(--surface-2);border-radius:999px;overflow:hidden;margin-top:12px}.bar span{display:block;height:100%;background:linear-gradient(90deg,var(--primary),var(--primary-2));border-radius:999px}
+    .bottom{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}.list{display:grid;gap:12px;margin-top:12px}.item{padding:14px;border-radius:14px;background:var(--surface-2);border:1px solid var(--border)}
+    .topline{display:flex;justify-content:space-between;gap:12px;align-items:center}.btn{min-height:44px;padding:0 16px;border-radius:999px;border:1px solid var(--border);background:var(--surface);color:var(--text);cursor:pointer}.btn.primary{background:var(--primary);color:#fff;border-color:transparent}
+    @media (max-width: 980px){.hero,.charts,.row,.devices,.bottom{grid-template-columns:1fr}}
+  </style>
+</head>
+<body>
+<div class="app">
+  <section class="hero card">
+    <div>
+      <span class="badge">Monitoreo energético inteligente</span>
+      <h1>EcoVolt Hogar</h1>
+      <p>Sistema residencial para visualizar consumo en tiempo real, identificar equipos de mayor gasto, comparar períodos y generar alertas con recomendaciones de ahorro.</p>
+      <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:18px">
+        <button class="btn primary">Ver consumo actual</button>
+        <button class="btn" id="themeBtn">Cambiar tema</button>
+      </div>
+    </div>
+    <div class="stack">
+      <div class="mini">
+        <small style="display:block;text-transform:uppercase;letter-spacing:.08em;color:var(--muted)">Consumo instantáneo</small>
+        <div id="livePower" style="font:800 clamp(34px,6vw,54px)/1 var(--font-display);margin:8px 0">3.24 kW</div>
+        <p id="liveMsg">12% por encima del promedio de esta hora.</p>
+      </div>
+      <div class="mini topline">
+        <div><small style="display:block;text-transform:uppercase;letter-spacing:.08em;color:var(--muted)">Alertas activas</small><strong id="alertCount" style="font:800 28px/1 var(--font-display)">2</strong></div>
+        <button class="btn" id="alertBtn">Simular alerta</button>
+      </div>
+    </div>
+  </section>
+
+  <section class="row">
+    <article class="card metric"><small>Consumo diario</small><strong>18.7 kWh</strong><div class="ok">-8% frente a ayer</div></article>
+    <article class="card metric"><small>Acumulado mensual</small><strong>412 kWh</strong><div class="wa">+4% sobre meta</div></article>
+    <article class="card metric"><small>Costo estimado</small><strong>$64.220 CLP</strong><div class="er">Riesgo de sobreconsumo</div></article>
+    <article class="card metric"><small>Eficiencia</small><strong>76/100</strong><div class="ok">+6 puntos esta semana</div></article>
+  </section>
+
+  <section class="charts">
+    <article class="card panel">
+      <div class="topline" style="margin-bottom:12px"><div><h2>Historial de consumo</h2><p>Diario, semanal y mensual.</p></div><select id="period"><option value="daily">Diario</option><option value="weekly">Semanal</option><option value="monthly">Mensual</option></select></div>
+      <div class="chart"><canvas id="historyChart"></canvas></div>
+    </article>
+    <article class="card panel">
+      <h2 style="margin-bottom:6px">Distribución por equipo</h2>
+      <p>Identifica qué equipos generan mayor gasto.</p>
+      <div class="chart"><canvas id="deviceChart"></canvas></div>
+    </article>
+  </section>
+
+  <section class="devices">
+    <article class="card device"><div class="topline"><div><h3>Aire acondicionado</h3><p>8.4 kWh hoy</p></div><strong class="wa">Alto</strong></div><div class="bar"><span style="width:84%"></span></div></article>
+    <article class="card device"><div class="topline"><div><h3>Refrigerador</h3><p>4.6 kWh hoy</p></div><strong class="ok">Estable</strong></div><div class="bar"><span style="width:46%"></span></div></article>
+    <article class="card device"><div class="topline"><div><h3>Lavadora/Secadora</h3><p>3.9 kWh hoy</p></div><strong class="wa">Revisar</strong></div><div class="bar"><span style="width:39%"></span></div></article>
+  </section>
+
+  <section class="bottom">
+    <article class="card panel"><h2>Alertas</h2><div class="list" id="alerts"><div class="item">Consumo nocturno superior al promedio entre 01:00 y 03:00.</div><div class="item">La cocina acumuló 18% más energía que la semana pasada.</div></div></article>
+    <article class="card panel"><h2>Recomendaciones</h2><div class="list"><div class="item">Programa la lavadora después de las 22:00.</div><div class="item">Ajusta el aire acondicionado a 24 °C.</div><div class="item">Desconecta equipos en standby durante la noche.</div></div></article>
+    <article class="card panel"><h2>Beneficios</h2><div class="list"><div class="item">Reduce el gasto eléctrico del hogar.</div><div class="item">Facilita decisiones informadas y sostenibles.</div><div class="item">Detecta consumos innecesarios a tiempo.</div></div></article>
+  </section>
+</div>
+<script>
+const dataSet={daily:{labels:['00h','04h','08h','12h','16h','20h','24h'],values:[1.9,1.4,2.1,3.8,4.5,3.7,2.6]},weekly:{labels:['Lun','Mar','Mié','Jue','Vie','Sáb','Dom'],values:[16.8,17.2,15.6,18.7,19.3,21.1,18.4]},monthly:{labels:['Sem 1','Sem 2','Sem 3','Sem 4'],values:[96,102,108,106]}};
+const root=document.documentElement; const getVar=(v)=>getComputedStyle(root).getPropertyValue(v).trim();
+const historyChart=new Chart(document.getElementById('historyChart'),{type:'line',data:{labels:dataSet.daily.labels,datasets:[{data:dataSet.daily.values,borderColor:getVar('--primary'),backgroundColor:'rgba(1,105,111,.12)',fill:true,tension:.35,pointRadius:4}]},options:{maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{x:{grid:{display:false},ticks:{color:getVar('--muted')}},y:{beginAtZero:true,ticks:{color:getVar('--muted')},grid:{color:'rgba(120,120,120,.15)'}}}}});
+const deviceChart=new Chart(document.getElementById('deviceChart'),{type:'doughnut',data:{labels:['Aire acondicionado','Refrigerador','Lavadora/Secadora','Iluminación','Standby'],datasets:[{data:[34,21,16,18,11],backgroundColor:['#01696f','#006494','#c56b1d','#437a22','#a13544'],borderWidth:0}]},options:{maintainAspectRatio:false,plugins:{legend:{position:'bottom',labels:{color:getVar('--text'),padding:14}}},cutout:'60%'}});
+document.getElementById('period').addEventListener('change',e=>{const s=dataSet[e.target.value];historyChart.data.labels=s.labels;historyChart.data.datasets[0].data=s.values;historyChart.update();});
+const states=[['3.24 kW','12% por encima del promedio de esta hora.'],['2.91 kW','Consumo estabilizado tras apagar cargas secundarias.'],['3.48 kW','Pico detectado en climatización y enchufes del living.']]; let i=0; setInterval(()=>{i=(i+1)%states.length; document.getElementById('livePower').textContent=states[i][0]; document.getElementById('liveMsg').textContent=states[i][1];},5000);
+document.getElementById('alertBtn').addEventListener('click',()=>{const el=document.createElement('div'); el.className='item'; el.textContent='Nuevo pico detectado en enchufes de escritorio por más de 20 minutos.'; document.getElementById('alerts').prepend(el); document.getElementById('alertCount').textContent=String(Number(document.getElementById('alertCount').textContent)+1);});
+document.getElementById('themeBtn').addEventListener('click',()=>{root.setAttribute('data-theme',root.getAttribute('data-theme')==='dark'?'light':'dark'); historyChart.options.scales.x.ticks.color=getVar('--muted'); historyChart.options.scales.y.ticks.color=getVar('--muted'); deviceChart.options.plugins.legend.labels.color=getVar('--text'); historyChart.data.datasets[0].borderColor=getVar('--primary'); historyChart.update(); deviceChart.update();});
+</script>
+</body>
+</html>
